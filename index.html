@@ -152,6 +152,24 @@ select { flex: 0 1 190px; }
 .row .linkbtn { background: var(--surface); width: 100%; }
 .sechead .linkbtn { background: var(--surface); }
 [hidden] { display: none !important; }
+.grupos { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+.grupo { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.grupo > summary { cursor: pointer; display: flex; align-items: center; gap: 10px; padding: 10px 12px; font: 600 16px var(--font-display); border-radius: 10px; }
+.grupo > summary:hover { background: var(--accent-soft); }
+.grupo > summary::marker { content: ""; }
+.grupo > summary::-webkit-details-marker { display: none; }
+.grupo > summary::before { content: ""; width: 7px; height: 7px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(-45deg); flex: none; }
+.grupo[open] > summary::before { transform: rotate(45deg); }
+.grupo > summary .dot { width: 10px; height: 10px; border-radius: 50%; flex: none; background: var(--idle); }
+.grupo.g-perto .dot { background: var(--red); }
+.grupo.g-aberto .dot { background: var(--blue); }
+.grupo.g-previsto .dot { background: var(--violet); }
+.grupo.g-prova .dot { background: var(--idle); }
+.grupo.g-referencia .dot { background: var(--accent); }
+.grupo > summary .count { margin-left: auto; font-family: var(--font-body); font-weight: 400; }
+.grupo > .list, .grupo > .grid { padding: 2px 12px 12px; }
+.grupo.g-basica .dot { background: var(--ok); }
+.grupo.g-especifica .dot { background: var(--orange); }
 .row.s-aberto { border-color: var(--blue); border-left-color: var(--blue); background: var(--blue-soft); }
 .row.s-urgente { border-color: var(--red); border-left-color: var(--red); background: var(--red-soft); }
 .row.s-prova { border-color: var(--idle); border-left-color: var(--idle); background: var(--idle-soft); }
@@ -251,7 +269,7 @@ dl { margin: 0; }
       <h2>Concursos</h2>
       <span class="count" id="c-count"></span>
     </div>
-    <div class="list" id="c-list" style="margin-top:10px"></div>
+    <div class="grupos" id="c-list"></div>
   </section>
 
   <section>
@@ -262,7 +280,7 @@ dl { margin: 0; }
     <div id="m-body">
     <p class="lede" style="margin-bottom:10px">Tópicos típicos de editais de TI. Quando um concurso está selecionado, aparecem só as matérias prováveis dele.</p>
     <div id="m-edital"></div>
-    <div class="grid" id="m-list"></div>
+    <div class="grupos" id="m-list"></div>
     </div>
   </section>
 
@@ -640,6 +658,35 @@ function sortKey(c) {
 function visibleConcursos() {
   return CONCURSOS.filter(matches).sort((a, b) => sortKey(a).localeCompare(sortKey(b)));
 }
+const GRUPOS = [["perto", "Perto de encerrar"], ["aberto", "Inscrições abertas"], ["previsto", "Previstos"], ["prova", "Encerrados"], ["referencia", "Referência"]];
+function grupoOf(c) {
+  const sit = sitOf(c);
+  return sit === "aberto" && daysTo(c.inscricao) <= PERTO ? "perto" : sit;
+}
+const MGRUPOS = [["basica", "Básica", "Básicas"], ["especifica", "Específica", "Específicas"]];
+let fechados = {};
+function renderList() {
+  const cs = visibleConcursos();
+  $("c-count").textContent = cs.length + " de " + CONCURSOS.length;
+  $("c-list").innerHTML = cs.length ? GRUPOS.map(([g, nome]) => {
+    const itens = cs.filter(c => grupoOf(c) === g);
+    if (!itens.length) return "";
+    return `<details class="grupo g-${g}" data-grupo="${g}"${fechados[g] ? "" : " open"}>
+      <summary><span class="dot"></span>${esc(nome)}<span class="count">${itens.length}</span></summary>
+      <div class="list">${itens.map(rowHtml).join("")}</div>
+    </details>`;
+  }).join("") : `<p class="empty">Nenhum concurso com esses filtros. Limpe um filtro para ver mais.</p>`;
+}
+
+// Guarda filtros e grupos recolhidos no navegador, para a página voltar como foi deixada.
+const STORE = "radar-concursos-ti:v1";
+function salvar() {
+  try { localStorage.setItem(STORE, JSON.stringify({ state: { ...state, q: "" }, fechados, matFechado })); } catch (e) {}
+}
+function carregar() {
+  try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; }
+}
+
 function visibleMaterias() {
   const conc = state.conc && CONCURSOS.find(c => c.id === state.conc);
   return MATERIAS.filter(m => {
@@ -763,14 +810,20 @@ function editalHtml(c) {
 function render() {
   renderStats();
   renderFilters();
-  const cs = visibleConcursos();
-  $("c-count").textContent = cs.length + " de " + CONCURSOS.length;
-  $("c-list").innerHTML = cs.length ? cs.map(rowHtml).join("") : `<p class="empty">Nenhum concurso com esses filtros. Limpe um filtro para ver mais.</p>`;
+  renderList();
   const sel = state.conc && CONCURSOS.find(c => c.id === state.conc);
   $("m-edital").innerHTML = sel ? editalHtml(sel) : "";
   const ms = visibleMaterias();
   $("m-count").textContent = ms.length + " de " + MATERIAS.length;
-  $("m-list").innerHTML = ms.length ? ms.map(cardHtml).join("") : `<p class="empty">Nenhuma matéria com esses filtros.</p>`;
+  $("m-list").innerHTML = ms.length ? MGRUPOS.map(([g, tipo, nome]) => {
+    const itens = ms.filter(m => m.tipo === tipo);
+    if (!itens.length) return "";
+    return `<details class="grupo g-${g}" data-grupo="${g}"${fechados[g] ? "" : " open"}>
+      <summary><span class="dot"></span>${esc(nome)}<span class="count">${itens.length}</span></summary>
+      <div class="grid">${itens.map(cardHtml).join("")}</div>
+    </details>`;
+  }).join("") : `<p class="empty">Nenhuma matéria com esses filtros.</p>`;
+  salvar();
 }
 
 let matFechado = false;
@@ -779,14 +832,26 @@ function toggleMaterias(fechar) {
   $("m-body").hidden = fechar;
   $("m-toggle").textContent = fechar ? "Mostrar matérias" : "Recolher";
   $("m-toggle").setAttribute("aria-expanded", String(!fechar));
+  salvar();
 }
 function set(key, val) { state[key] = val; if (key === "conc" && val) toggleMaterias(false); render(); }
 
 function start(saved) {
+  const local = carregar();
+  if (!saved || typeof saved !== "object" || !Object.keys(saved).length) saved = local.state;
   if (saved && typeof saved === "object") {
     for (const k of Object.keys(state)) if (typeof saved[k] === typeof state[k]) state[k] = saved[k];
   }
+  if (state.conc && !CONCURSOS.some(c => c.id === state.conc)) state.conc = "";
+  if (local.fechados && typeof local.fechados === "object") for (const [g] of GRUPOS.concat(MGRUPOS)) fechados[g] = local.fechados[g] === true;
   render();
+  if (local.matFechado === true) toggleMaterias(true);
+  document.addEventListener("toggle", e => {
+    const g = e.target.dataset && e.target.dataset.grupo;
+    if (!g || fechados[g] === !e.target.open) return;
+    fechados[g] = !e.target.open;
+    salvar();
+  }, true);
   document.addEventListener("click", e => {
     if (e.target.closest("#m-toggle")) return toggleMaterias(!matFechado);
     if (e.target.closest("#f-provas")) return set("provas", !state.provas);
@@ -809,9 +874,7 @@ function start(saved) {
   $("f-conc").addEventListener("change", e => set("conc", e.target.value));
   $("f-q").addEventListener("input", e => {
     state.q = e.target.value;
-    const cs = visibleConcursos();
-    $("c-count").textContent = cs.length + " de " + CONCURSOS.length;
-    $("c-list").innerHTML = cs.length ? cs.map(rowHtml).join("") : `<p class="empty">Nenhum concurso com esses filtros. Limpe um filtro para ver mais.</p>`;
+    renderList();
   });
   $("f-reset").addEventListener("click", () => { state = blank(); render(); });
   window.claude?.hot?.snapshot(() => state);
