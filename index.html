@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Radar de concursos de TI</title>
+<meta name="claude:search" content="Painel em português para filtrar concursos públicos de tecnologia da informação por situação, área, estado, matéria e concurso. Mostra prazos de inscrição com contagem de dias, datas de prova, bancas, salários e as matérias prováveis de cada edital. Lista de linhas com filtros no topo e cartões de matérias abaixo, em tema claro ou escuro.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: uma coluna. Resumo, barra de filtros fixa, lista de concursos em linhas, grade de matérias. */
+:root {
+  --bg: #eef2f1;
+  --surface: #ffffff;
+  --ink: #14211f;
+  --muted: #586965;
+  --line: #d5dedb;
+  --accent: #0c6360;
+  --accent-soft: #dcecea;
+  --ok: #1d7a43;
+  --ok-soft: #dff1e5;
+  --warn: #9a5b00;
+  --warn-soft: #fbecd0;
+  --idle: #5a6470;
+  --idle-soft: #e6e9ed;
+  --blue: #1a56db;
+  --blue-soft: #e3ecfd;
+  --red: #c62828;
+  --red-soft: #fde7e7;
+  --orange: #d9620a;
+  --orange-soft: #fdecd9;
+  --violet: #6b46c1;
+  --violet-soft: #ece6fa;
+  --on-strong: #ffffff;
+  --font-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1716;
+    --surface: #182321;
+    --ink: #e6efed;
+    --muted: #9db0ac;
+    --line: #2b3a37;
+    --accent: #5fc9c2;
+    --accent-soft: #17332f;
+    --ok: #6fd596;
+    --ok-soft: #173224;
+    --warn: #f0b95a;
+    --warn-soft: #3a2c10;
+    --idle: #a9b3bf;
+    --idle-soft: #252d35;
+    --blue: #6ea0ff;
+    --blue-soft: #162a52;
+    --red: #ff7b72;
+    --red-soft: #4a1b1b;
+    --orange: #ffa04d;
+    --orange-soft: #4a2a0c;
+    --violet: #b69cf5;
+    --violet-soft: #2b2247;
+    --on-strong: #0f1716;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1716;
+  --surface: #18232190;
+  --ink: #e6efed;
+  --muted: #9db0ac;
+  --line: #2b3a37;
+  --accent: #5fc9c2;
+  --accent-soft: #17332f;
+  --ok: #6fd596;
+  --ok-soft: #173224;
+  --warn: #f0b95a;
+  --warn-soft: #3a2c10;
+  --idle: #a9b3bf;
+  --idle-soft: #252d35;
+  --blue: #6ea0ff;
+  --blue-soft: #162a52;
+  --red: #ff7b72;
+  --red-soft: #4a1b1b;
+  --orange: #ffa04d;
+  --orange-soft: #4a2a0c;
+  --violet: #b69cf5;
+  --violet-soft: #2b2247;
+  --on-strong: #0f1716;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 15px/1.5 var(--font-body);
+}
+.wrap { max-width: 1080px; margin: 0 auto; padding: 28px 16px 64px; display: flex; flex-direction: column; gap: 22px; }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; line-height: 1.15; }
+h1 { font-size: 30px; font-weight: 700; }
+h2 { font-size: 20px; font-weight: 700; }
+h3 { font-size: 17px; font-weight: 600; }
+p { margin: 0; }
+a { color: var(--accent); }
+.lede { color: var(--muted); max-width: 65ch; margin-top: 6px; }
+.stats { display: flex; flex-wrap: wrap; gap: 10px; }
+.stat { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; min-width: 150px; flex: 1 1 150px; }
+.stat b { display: block; font-family: var(--font-display); font-size: 22px; font-variant-numeric: tabular-nums; }
+.stat span { color: var(--muted); font-size: 13px; }
+.stat.blue { border-color: var(--blue); background: var(--blue-soft); }
+.stat.blue b { color: var(--blue); }
+.stat.orange { border-color: var(--orange); background: var(--orange-soft); }
+.stat.orange b { color: var(--orange); }
+.stat.violet b { color: var(--violet); }
+.prazos { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; display: flex; flex-direction: column; gap: 8px; }
+.prazos ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.prazos li { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; justify-content: space-between; padding: 7px 0; border-top: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.prazos li b { color: var(--blue); }
+.prazos li.perto b, .prazos li.perto .quando { color: var(--red); font-weight: 600; }
+.prazos .quando { color: var(--muted); }
+.chip.provas { border-color: var(--orange); color: var(--orange); font-weight: 600; }
+.chip.provas[aria-pressed="true"] { background: var(--orange); border-color: var(--orange); color: var(--on-strong); }
+
+.filters { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); padding: 12px 0; display: flex; flex-direction: column; gap: 10px; }
+.frow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.flabel { font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); min-width: 68px; }
+.chip { font: 500 13px var(--font-body); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; cursor: pointer; }
+.chip:hover { border-color: var(--accent); }
+.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+select, input[type="search"] { font: 400 14px var(--font-body); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; min-width: 0; max-width: 100%; }
+input[type="search"] { flex: 1 1 200px; }
+select { flex: 0 1 190px; }
+.reset { font: 500 13px var(--font-body); background: none; border: 0; color: var(--accent); cursor: pointer; text-decoration: underline; padding: 6px 4px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.sechead { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; }
+.count { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+.list { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; align-items: start; }
+.row { background: var(--surface); border: 1px solid var(--line); border-left: 5px solid var(--idle); border-radius: 10px; padding: 12px 12px 10px; display: flex; flex-direction: column; gap: 7px; min-width: 0; font-size: 14px; }
+.row h3 { font-size: 16px; }
+.kv { display: flex; flex-direction: column; gap: 2px; margin: 0; }
+.kv div { display: flex; gap: 8px; justify-content: space-between; align-items: baseline; }
+.kv dt { font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+.kv dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.kv small { color: var(--muted); }
+.row details { border-top: 1px solid var(--line); padding-top: 6px; }
+.row summary { cursor: pointer; font-size: 13px; font-weight: 500; color: var(--accent); }
+.row details > * + * { margin-top: 7px; }
+.row .cargos { font-size: 13px; }
+.row .linkbtn { background: var(--surface); width: 100%; }
+.sechead .linkbtn { background: var(--surface); }
+[hidden] { display: none !important; }
+.row.s-aberto { border-color: var(--blue); border-left-color: var(--blue); background: var(--blue-soft); }
+.row.s-urgente { border-color: var(--red); border-left-color: var(--red); background: var(--red-soft); }
+.row.s-prova { border-color: var(--idle); border-left-color: var(--idle); background: var(--idle-soft); }
+.row.s-previsto { border-color: var(--violet); border-left-color: var(--violet); background: var(--violet-soft); }
+.row.s-referencia { border-left-color: var(--accent); }
+.row.nextprova { border-color: var(--orange); border-left-color: var(--orange); background: var(--orange-soft); }
+.pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.rowhead { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+.rowtitle { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; }
+.uf { font-size: 12px; font-weight: 600; color: var(--muted); border: 1px solid var(--line); border-radius: 4px; padding: 1px 6px; }
+.pill { font-size: 12px; font-weight: 600; border-radius: 999px; padding: 3px 10px; white-space: nowrap; }
+.pill.aberto { background: var(--blue); color: var(--on-strong); }
+.pill.urgente { background: var(--red); color: var(--on-strong); }
+.pill.prova { background: var(--idle); color: var(--on-strong); }
+.pill.previsto { background: var(--violet); color: var(--on-strong); }
+.pill.referencia { background: var(--accent-soft); color: var(--accent); }
+.pill.nextprova { background: var(--orange); color: var(--on-strong); }
+.cargos { color: var(--ink); }
+.meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px 16px; }
+.meta div { min-width: 0; }
+.meta dt { font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.meta dd { margin: 0; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.meta small { color: var(--muted); display: block; }
+dl { margin: 0; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.tag { font-size: 12px; background: var(--accent-soft); color: var(--accent); border-radius: 4px; padding: 2px 8px; }
+.tag.plain { background: var(--idle-soft); color: var(--idle); }
+.note { font-size: 13px; color: var(--muted); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; }
+.rowfoot { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; font-size: 13px; }
+.linkbtn { font: 500 13px var(--font-body); background: none; border: 1px solid var(--line); border-radius: 6px; color: var(--accent); cursor: pointer; padding: 4px 10px; }
+.linkbtn:hover { border-color: var(--accent); }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 10px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.card ul { margin: 0; padding-left: 18px; color: var(--ink); }
+.card li { margin: 2px 0; }
+.evid { font-size: 13px; background: var(--ok-soft); color: var(--ok); border-radius: 6px; padding: 6px 10px; }
+.cai { font-size: 13px; color: var(--muted); }
+.edital { background: var(--surface); border: 1px solid var(--blue); border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; margin-bottom: 10px; }
+.edital h4 { font: 600 14px var(--font-body); margin: 0 0 4px; }
+.edital small { color: var(--muted); font-weight: 400; }
+.edital ul { margin: 0; padding-left: 18px; }
+.edital li { margin: 2px 0; }
+.ecols { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px 22px; }
+.ecols > div { min-width: 0; }
+#materias { scroll-margin-top: 170px; }
+.empty { color: var(--muted); border: 1px dashed var(--line); border-radius: 10px; padding: 18px; text-align: center; }
+.foot { color: var(--muted); font-size: 13px; max-width: 75ch; display: flex; flex-direction: column; gap: 6px; }
+@media (max-width: 480px) {
+  h1 { font-size: 25px; }
+  .flabel { min-width: 100%; }
+  select { flex: 1 1 100%; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Radar de concursos de TI</h1>
+    <p class="lede">Editais de tecnologia em todo o Brasil, para quem tem superior em tecnologia e também aceita cargo de técnico. Prefeituras ficam de fora. Dados levantados em 21/12/2026. Os prazos são recalculados toda vez que você abre a página.</p>
+  </header>
+
+  <section class="stats" id="stats" aria-label="Resumo"></section>
+
+  <section class="prazos" aria-label="Próximos prazos de inscrição">
+    <h2>Próximos prazos de inscrição</h2>
+    <ol id="prazos"></ol>
+  </section>
+
+  <section class="filters" aria-label="Filtros">
+    <div class="frow">
+      <span class="flabel">Situação</span>
+      <div class="frow" id="f-sit"></div>
+      <button type="button" class="chip provas" id="f-provas" aria-pressed="false">Ver próximas provas</button>
+    </div>
+    <div class="frow">
+      <span class="flabel">Área</span>
+      <div class="frow" id="f-area"></div>
+    </div>
+    <div class="frow">
+      <span class="flabel">Local</span>
+      <select id="f-reg" aria-label="Região"></select>
+      <select id="f-uf" aria-label="Estado"></select>
+      <select id="f-cid" aria-label="Cidade"></select>
+    </div>
+    <div class="frow">
+      <span class="flabel">Mais</span>
+      <input type="search" id="f-q" placeholder="Buscar órgão, cargo ou banca" aria-label="Buscar órgão, cargo ou banca">
+      <select id="f-mat" aria-label="Matéria"></select>
+      <select id="f-conc" aria-label="Concurso"></select>
+      <button type="button" class="reset" id="f-reset">Limpar filtros</button>
+    </div>
+  </section>
+
+  <section>
+    <div class="sechead">
+      <h2>Concursos</h2>
+      <span class="count" id="c-count"></span>
+    </div>
+    <div class="list" id="c-list" style="margin-top:10px"></div>
+  </section>
+
+  <section>
+    <div class="sechead">
+      <h2 id="materias">Matérias</h2>
+      <span class="frow"><span class="count" id="m-count"></span><button type="button" class="linkbtn" id="m-toggle" aria-expanded="true" aria-controls="m-body">Recolher</button></span>
+    </div>
+    <div id="m-body">
+    <p class="lede" style="margin-bottom:10px">Tópicos típicos de editais de TI. Quando um concurso está selecionado, aparecem só as matérias prováveis dele.</p>
+    <div id="m-edital"></div>
+    <div class="grid" id="m-list"></div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <p><strong>Como ler estes dados.</strong> Vagas, datas e salários vêm de portais de concursos, que às vezes divergem entre si. Confirme tudo no edital oficial antes de se inscrever.</p>
+    <p>Nos concursos com inscrição aberta, o botão do card mostra as matérias cobradas no edital, com a indicação de onde a lista veio. Nos demais, a ligação entre matéria e concurso é uma estimativa feita pelo cargo. As faixas verdes nas matérias são pontos confirmados por análise de provas anteriores.</p>
+    <p>A página não busca editais novos sozinha. Para atualizar a lista, peça ao Claude uma nova pesquisa.</p>
+  </footer>
+</div>
+
+<script>
+const AREAS = { infra: "Infraestrutura e redes", seg: "Segurança", dados: "Dados e IA", dev: "Desenvolvimento" };
+const SITS = { aberto: "Inscrição aberta", prova: "Inscrição encerrada", previsto: "Previsto", referencia: "Referência" };
+
+const MATERIAS = [
+  { id: "pt", nome: "Língua portuguesa", tipo: "Básica", areas: ["infra", "seg", "dados", "dev"],
+    topicos: ["Interpretação de texto", "Sintaxe, concordância e regência", "Pontuação e crase", "Redação oficial"],
+    evid: "No DPDF, zerar português elimina o candidato." },
+  { id: "rlm", nome: "Raciocínio lógico e matemática", tipo: "Básica", areas: ["infra", "seg", "dados", "dev"],
+    topicos: ["Lógica proposicional", "Conjuntos e contagem", "Probabilidade básica", "Porcentagem e razões"] },
+  { id: "dir", nome: "Noções de direito e legislação", tipo: "Básica", areas: ["infra", "seg", "dados", "dev"],
+    topicos: ["Direito administrativo: atos, licitações, servidores", "Direito constitucional: direitos fundamentais, organização do Estado", "Regimento e legislação do órgão", "Ética no serviço público"] },
+  { id: "bd", nome: "Banco de dados", tipo: "Específica", areas: ["dados", "dev"],
+    topicos: ["Modelo relacional e normalização", "SQL: consultas, junções, agregações", "Modelagem conceitual (MER)", "Transações, índices e desempenho", "Noções de BI e data warehouse"],
+    evid: "Tema de TI mais cobrado pelo Cebraspe e na prova de TI do TCU, segundo análise do Estratégia." },
+  { id: "redes", nome: "Redes de computadores", tipo: "Específica", areas: ["infra", "seg"],
+    topicos: ["Modelos OSI e TCP/IP", "Endereçamento IPv4 e IPv6, sub-redes", "Protocolos: DNS, DHCP, HTTP, TLS", "Switches, roteadores, VLAN", "Redes sem fio"] },
+  { id: "seg", nome: "Segurança da informação", tipo: "Específica", areas: ["seg", "infra"],
+    topicos: ["Criptografia simétrica, assimétrica e hash", "Certificado digital e ICP-Brasil", "Ataques e malwares", "ISO 27001 e 27002", "Backup e continuidade", "LGPD"] },
+  { id: "gov", nome: "Governança e gestão de TI", tipo: "Específica", areas: ["infra", "seg", "dados", "dev"],
+    topicos: ["ITIL 4", "COBIT 2019", "Gestão de projetos (PMBOK) e Scrum", "Contratações de TI no setor público"] },
+  { id: "dev", nome: "Desenvolvimento de sistemas", tipo: "Específica", areas: ["dev"],
+    topicos: ["Engenharia de software e requisitos", "Métodos ágeis", "Estruturas de dados e algoritmos", "Orientação a objetos", "Java ou Python", "APIs REST, testes e DevOps"] },
+  { id: "infra", nome: "Infraestrutura e sistemas operacionais", tipo: "Específica", areas: ["infra"],
+    topicos: ["Linux: comandos, permissões, serviços", "Windows Server e Active Directory", "Virtualização e contêineres", "Computação em nuvem", "Armazenamento e RAID"] },
+  { id: "ia", nome: "Ciência de dados e IA", tipo: "Específica", areas: ["dados"],
+    topicos: ["Mineração de dados", "Aprendizado de máquina: conceitos e métricas", "Processamento de linguagem natural", "Exploração e visualização de dados", "Noções de big data"],
+    evid: "Mineração de dados aparece entre os temas mais cobrados pelo Cebraspe; ML e PLN, na prova do TCU." }
+];
+
+const F = {
+  gran27: ["Gran Cursos: editais de TI 2027", "https://blog.grancursosonline.com.br/concursos-2027-editais-ti/"],
+  granAb: ["Gran Cursos: concursos abertos", "https://blog.grancursosonline.com.br/concursos-abertos/"],
+  est: ["Estratégia: concursos TI 2027", "https://concursos.estrategia.com/portal/concursos-ti/"],
+  cnw: ["Conexão na Web: TI em 2027", "https://conexaonaweb.com.br/2026/11/concursos-de-ti-em-2027-veja-os-que-ja-tem-prova-marcada-e-os-previstos/"],
+  aprova: ["Aprova TI", "https://aprovati.com.br/"]
+};
+
+const CONCURSOS = [
+  { id: "dpdf", orgao: "DPDF", nome: "Defensoria Pública do Distrito Federal", uf: "DF", status: "prova",
+    cargos: "Analista de Informática nas áreas Banco de Dados, Desenvolvimento de Sistemas e Redes",
+    vagas: "1 vaga + 50 de cadastro de reserva em cada área", nivel: "Superior",
+    salario: 11514.95, salarioObs: "mais auxílio-alimentação de R$ 1.701,41, jornada de 35 h",
+    inscricao: "2027-01-07", prova: "2027-02-21", banca: "Instituto ACCESS", taxa: "R$ 110",
+    areas: ["dados", "dev", "infra"], materias: ["pt", "dir", "bd", "dev", "redes", "seg", "infra"],
+    fontes: [["TEC Concursos", "https://www.tecconcursos.com.br/blog/noticias/concurso-dpdf/"], ["Gran Cursos", "https://blog.grancursosonline.com.br/concurso-dpdf/"]] },
+  { id: "cofen", orgao: "Cofen", nome: "Conselho Federal de Enfermagem", uf: "DF", status: "prova",
+    cargos: "Analista de Sistemas, Analista de Suporte Técnico e Analista de TIC",
+    vagas: "Sistemas: 30 CR. Suporte Técnico: 30 CR. TIC: 1 vaga + 39 CR", nivel: "Superior em TI ou computação",
+    salario: 18950.52, salarioObs: "mais benefícios, regime CLT, 40 h, lotação em Brasília",
+    inscricao: "2027-01-11", prova: "2027-02-28", banca: "Quadrix", taxa: "R$ 100",
+    areas: ["dev", "infra"], materias: ["pt", "rlm", "dir", "dev", "infra", "redes", "seg", "bd", "gov"],
+    aviso: "Prova de certo ou errado: cada item errado desconta 1 ponto.",
+    fontes: [["Direção: o que estudar", "https://www.direcaoconcursos.com.br/noticias/concurso-cofen-o-que-estudar-2026"], ["Você Concursado", "https://voceconcursado.com.br/blog/edital-verticalizado-cofen-2026/"]] },
+  { id: "ifg", orgao: "IFG", nome: "Instituto Federal de Goiás", uf: "GO", status: "prova",
+    cargos: "Analista de TI, Técnico de TI e Técnico de Laboratório de Informática",
+    vagas: "Analista: 2. Técnico de TI: 3. Técnico de Laboratório: 1", nivel: "Analista: superior em informática. Técnicos: médio com curso técnico",
+    salario: 5215.39, salarioObs: "vencimento básico do analista; técnicos R$ 3.181,39",
+    inscricao: "2026-12-23", prova: "2027-02-14", banca: "Instituto AOCP", taxa: "R$ 180 (analista) ou R$ 160 (técnico)",
+    areas: ["infra", "dev"], materias: ["pt", "dir", "redes", "infra", "dev", "bd", "seg"],
+    fontes: [["Direção Concursos", "https://www.direcaoconcursos.com.br/noticias/edital-concurso-ifg-publicado"], F.est] },
+  { id: "paranagua", orgao: "Câmara de Paranaguá", nome: "Câmara Municipal de Paranaguá", uf: "PR", status: "prova",
+    cargos: "Analista de Tecnologia da Informação", vagas: "1 vaga + cadastro de reserva", nivel: "Superior em TI, computação, sistemas, engenharia da computação ou de telecomunicações",
+    salario: 6200, salarioObs: "40 h, estatutário, com auxílio-alimentação e auxílio-saúde",
+    inscricao: "2027-01-06", prova: "2027-02-14", banca: "Fundação FAFIPA", taxa: "R$ 120",
+    areas: ["infra", "dev"], materias: ["pt", "rlm", "redes", "infra", "bd", "dev", "seg"],
+    fontes: [["Edital 01.001/2026 (FAFIPA)", "https://fafipa.selecao.net.br/concurso/4237-concurso-publico-da-camara-municipal-de-paranagua-pr"], ["Nova Concursos", "https://www.novaconcursos.com.br/portal/concursos/camara-de-paranagua-pr/"]] },
+  { id: "trt4", orgao: "TRT-4", nome: "Tribunal Regional do Trabalho da 4ª Região", uf: "RS", status: "prova",
+    cargos: "Analista Judiciário de TI e Técnico Judiciário de TI",
+    vagas: "Cadastro de reserva", nivel: "Superior em informática, ou qualquer superior com pós na área",
+    salario: 16040.88, salarioObs: "analista; técnico R$ 9.776,71",
+    inscricao: "2026-11-25", prova: "2027-01-31", banca: "FCC",
+    areas: ["infra", "seg", "dados", "dev"], materias: ["pt", "dir", "bd", "redes", "seg", "gov", "dev", "infra"],
+    fontes: [["Estratégia", "https://concursos.estrategia.com/portal/concurso-trt-rs/"], ["SOS Concursos", "https://sosconcursos.com.br/concurso/concurso-trt4-2026/"]] },
+  { id: "tcego", orgao: "TCE-GO", nome: "Tribunal de Contas do Estado de Goiás", uf: "GO", status: "prova",
+    cargos: "Técnico de Controle Externo, área TI", vagas: "10 vagas de TI", nivel: "A confirmar",
+    prova: "2027-01-17", banca: "FCC",
+    areas: ["dados", "seg", "dev", "infra"], materias: ["pt", "dir", "rlm", "bd", "seg", "gov", "redes", "dev"],
+    aviso: "Não confirmei se a inscrição ainda está aberta. A data da prova vem de uma única fonte.",
+    fontes: [F.cnw, ["Cursos para Concurso", "https://cursosparaconcurso.com.br/concurso-tjes-2027-ti-autorizado/"]] },
+  { id: "banestes", orgao: "Banestes", nome: "Banco do Estado do Espírito Santo", uf: "ES", status: "prova",
+    cargos: "Analista de Tecnologia da Informação", vagas: "Cadastro de reserva", nivel: "Superior",
+    inscricao: "2026-12-11",
+    areas: ["dev", "dados", "seg"], materias: ["pt", "rlm", "bd", "dev", "seg", "redes", "ia"],
+    aviso: "Inscrição encerrada em dezembro. Não encontrei a data da prova.",
+    fontes: [["Foca em Estudar", "https://www.focaemestudar.com.br/blog/banestes-abre-concurso-com-cadastro-de-reserva-para-analista-de-tecnologia-da-informacao-e"], F.cnw] },
+  { id: "campoa", orgao: "Câmara de Porto Alegre", nome: "Câmara Municipal de Porto Alegre", uf: "RS", status: "previsto",
+    cargos: "Analista de TI e Técnico em Informática", vagas: "Cadastro de reserva", nivel: "Superior e médio/técnico",
+    banca: "FCC",
+    areas: ["infra", "dev", "seg"], materias: ["pt", "dir", "bd", "redes", "seg", "dev", "infra", "gov"],
+    aviso: "Banca contratada em 07/12/2026. Edital, datas e salários ainda não saíram.",
+    fontes: [["Estratégia", "https://concursos.estrategia.com/portal/concurso-camara-porto-alegre/"], ["Meu Preparatório", "https://noticias.meupreparatorio.com.br/concursos/concurso-camara-municipal-porto-alegre-rs-banca-fcc-dispensa-44-2026"]] },
+  { id: "tjes", orgao: "TJ-ES", nome: "Tribunal de Justiça do Espírito Santo", uf: "ES", status: "previsto",
+    cargos: "Analista de Segurança da Informação e Analista de Sistemas", nivel: "Superior",
+    areas: ["seg", "dev"], materias: ["pt", "dir", "seg", "dev", "bd", "redes", "gov"],
+    aviso: "Seleção de TI autorizada. Vagas, banca e cronograma pendentes.",
+    fontes: [["Cursos para Concurso", "https://cursosparaconcurso.com.br/concurso-tjes-2027-ti-autorizado/"]] },
+  { id: "trt3", orgao: "TRT-3", nome: "Tribunal Regional do Trabalho da 3ª Região", uf: "MG", status: "previsto",
+    cargos: "Analista e Técnico Judiciário de TI, pelo histórico de editais", nivel: "Superior",
+    areas: ["infra", "seg", "dados", "dev"], materias: ["pt", "dir", "bd", "redes", "seg", "gov", "dev", "infra"],
+    aviso: "Aparece como autorizado para 2027, sem edital.",
+    fontes: [F.aprova] },
+  { id: "trt23", orgao: "TRT-23", nome: "Tribunal Regional do Trabalho da 23ª Região", uf: "MT", status: "prova",
+    cargos: "Analista Judiciário de TI e Técnico Judiciário de TI", vagas: "Cadastro de reserva", nivel: "Superior",
+    inscricaoDe: "2027-01-11", inscricao: "2027-02-12", prova: "2027-05-16",
+    areas: ["infra", "seg", "dados", "dev"], materias: ["pt", "dir", "bd", "redes", "seg", "gov", "dev", "infra"],
+    aviso: "Inscrições de 11/01 a 12/02/2027, segundo uma fonte. Confirme no edital.",
+    fontes: [F.gran27, ["Gran: Nordeste 2027", "https://blog.grancursosonline.com.br/concursos-no-nordeste-2027/"]] },
+  { id: "cldf", orgao: "CLDF", nome: "Câmara Legislativa do Distrito Federal", uf: "DF", status: "previsto",
+    cargos: "Cargos de TI ainda não definidos", nivel: "A confirmar",
+    areas: ["infra", "seg", "dados", "dev"], materias: ["pt", "dir", "bd", "redes", "seg", "dev", "gov"],
+    aviso: "Só expectativa de vagas de TI, sem confirmação de edital.",
+    fontes: [["Nova Concursos", "https://www.novaconcursos.com.br/portal/noticias/concursos-previstos-abertos/"]] },
+  { id: "ifsp", orgao: "IFSP", nome: "Instituto Federal de São Paulo", uf: "SP", status: "prova",
+    cargos: "Analista de TI, ciência de dados", vagas: "1 vaga de TI (6 no edital)", nivel: "Superior",
+    inscricao: "2027-01-04", prova: "2027-01-31",
+    areas: ["dados"], materias: ["pt", "dir", "rlm", "bd", "ia", "dev"],
+    aviso: "Edital 214/2026. Não confundir com o outro concurso do IFSP, que teve prova em 13/12.",
+    fontes: [["Folha Qconcursos", "https://folha.qconcursos.com/n/instituto-federal-de-educacao-do-estado-de-sao-paulo-abre-concurso-com-6-vagas-para-tecnico-administrativos"]] },
+  { id: "spaguas", orgao: "SP-Águas", nome: "Agência de Águas do Estado de São Paulo", uf: "SP", status: "prova",
+    cargos: "Analista de Suporte à Regulação de Recursos Hídricos I, área TI e Ciência de Dados", nivel: "Superior",
+    inscricao: "2027-01-04", banca: "FGV",
+    areas: ["dados", "dev"], materias: ["pt", "rlm", "dir", "bd", "ia", "dev", "gov"],
+    aviso: "Dados de um agregador. Vagas, salário e data da prova não encontrados.",
+    fontes: [F.est] },
+  { id: "cetesb", orgao: "CETESB", nome: "Companhia Ambiental do Estado de São Paulo", uf: "SP", status: "prova",
+    cargos: "Analista de TI, Sistemas, e Analista de TI, Redes e Telecomunicações", nivel: "Superior",
+    inscricao: "2027-01-11", banca: "FCC",
+    areas: ["dev", "infra"], materias: ["pt", "rlm", "bd", "dev", "redes", "seg", "infra", "gov"],
+    aviso: "As fontes divergem sobre o prazo: uma diz 11/01/2027, outras 14/12/2026. Confirme na FCC.",
+    fontes: [F.est, ["Gran: abertos", "https://blog.grancursosonline.com.br/concursos-abertos/"]] },
+  { id: "ma", orgao: "Unificado do Maranhão", nome: "Concurso Unificado do Estado do Maranhão", uf: "MA", status: "prova",
+    cargos: "Auditor de TI, Técnico em Informática (SEAD), Analista em Informática (ITERMA) e Analista de TI (PGE)",
+    vagas: "Auditor: 3. Técnico: 10. ITERMA: 1. PGE: 7", nivel: "Superior e técnico",
+    inscricao: "2027-01-29",
+    areas: ["infra", "seg", "dados", "dev"], materias: ["pt", "rlm", "dir", "bd", "redes", "seg", "gov", "dev", "infra"],
+    aviso: "Salários, banca e data da prova não encontrados.",
+    fontes: [["Gran: abertos", "https://blog.grancursosonline.com.br/concursos-abertos/"]] },
+  { id: "dpeam", orgao: "DPE-AM", nome: "Defensoria Pública do Estado do Amazonas", uf: "AM", status: "prova",
+    cargos: "Cargo de TI não detalhado nas fontes", nivel: "A confirmar",
+    inscricao: "2027-01-04",
+    areas: ["infra", "dev"], materias: ["pt", "dir", "bd", "redes", "seg", "dev"],
+    aviso: "Aparece em lista de concursos com vaga de TI, sem cargo, salário ou banca. Leia o edital antes de considerar.",
+    fontes: [["Gran: abertos", "https://blog.grancursosonline.com.br/concursos-abertos/"]] },
+  { id: "inb", orgao: "INB", nome: "Indústrias Nucleares do Brasil", uf: "RJ", status: "prova",
+    cargos: "Analista de Sistemas", vagas: "Cadastro de reserva", nivel: "Superior",
+    prova: "2027-01-10",
+    areas: ["dev", "dados"], materias: ["pt", "rlm", "bd", "dev", "seg", "gov"],
+    aviso: "Inscrição já encerrada, ao que tudo indica. A data da prova vem de uma única fonte.",
+    fontes: [F.cnw] },
+  { id: "tjpb", orgao: "TJ-PB", nome: "Tribunal de Justiça da Paraíba", uf: "PB", status: "prova",
+    cargos: "Analista Judiciário, com especialidade em TI", vagas: "50 vagas no cargo de analista, somando todas as áreas", nivel: "Superior",
+    prova: "2027-01-24", banca: "FGV",
+    areas: ["infra", "seg", "dados", "dev"], materias: ["pt", "dir", "bd", "redes", "seg", "gov", "dev"],
+    aviso: "Não confirmei se a inscrição ainda está aberta nem quantas vagas são de TI.",
+    fontes: [["Gran: Nordeste 2027", "https://blog.grancursosonline.com.br/concursos-no-nordeste-2027/"]] },
+  { id: "dpepb", orgao: "DPE-PB", nome: "Defensoria Pública do Estado da Paraíba", uf: "PB", status: "prova",
+    cargos: "Analista, especialidades Desenvolvimento de Sistemas e Suporte e Infraestrutura de Redes e Segurança da Informação",
+    vagas: "20 vagas de analista, somando todas as áreas", nivel: "Superior",
+    areas: ["dev", "infra", "seg"], materias: ["pt", "dir", "bd", "dev", "redes", "seg", "infra"],
+    aviso: "Prova prevista para janeiro ou fevereiro de 2027, sem data exata nas fontes. Situação da inscrição não confirmada.",
+    fontes: [F.cnw, ["Gran: Nordeste 2027", "https://blog.grancursosonline.com.br/concursos-no-nordeste-2027/"]] },
+  { id: "trt8", orgao: "TRT-8", nome: "Tribunal Regional do Trabalho da 8ª Região", uf: "PA", status: "prova",
+    cargos: "Analista Judiciário de TI e Técnico Judiciário de TI", vagas: "Cadastro de reserva", nivel: "Superior",
+    inscricao: "2026-11-05", banca: "FCC",
+    areas: ["infra", "seg", "dados", "dev"], materias: ["pt", "dir", "bd", "redes", "seg", "gov", "dev", "infra"],
+    aviso: "Atende Pará e Amapá. Não encontrei a data da prova.",
+    fontes: [F.est] },
+  { id: "tcerj", orgao: "TCE-RJ", nome: "Tribunal de Contas do Estado do Rio de Janeiro", uf: "RJ", status: "previsto",
+    cargos: "Auditor ou Analista de TI", vagas: "10 vagas + cadastro de reserva, segundo o Estratégia", nivel: "Superior",
+    salario: 19793.26,
+    areas: ["seg", "dados", "dev", "infra"], materias: ["pt", "dir", "bd", "seg", "gov", "redes", "dev", "ia"],
+    aviso: "Incluído no orçamento de 2027. Banca ainda não definida.",
+    fontes: [["Estratégia", "https://www.estrategiaconcursos.com.br/blog/concurso-tce-rj/"]] },
+  { id: "inea", orgao: "INEA-RJ", nome: "Instituto Estadual do Ambiente", uf: "RJ", status: "previsto",
+    cargos: "Analista de Sistemas e Técnico em Computação", vagas: "4 vagas", nivel: "Superior e técnico",
+    banca: "FGV",
+    areas: ["dev", "infra"], materias: ["pt", "rlm", "bd", "dev", "redes", "infra"],
+    aviso: "Banca contratada. Edital e salário ainda não saíram.",
+    fontes: [F.est] },
+  { id: "tjam", orgao: "TJ-AM", nome: "Tribunal de Justiça do Amazonas", uf: "AM", status: "previsto",
+    cargos: "Cargos de TI não confirmados", nivel: "A confirmar",
+    areas: ["infra", "seg", "dados", "dev"], materias: ["pt", "dir", "bd", "redes", "seg", "dev"],
+    aviso: "Está na lista de concursos previstos para 2027, sem detalhe de cargos.",
+    fontes: [["Gran: Norte e Centro-Oeste 2027", "https://blog.grancursosonline.com.br/concursos-norte-centro-oeste-em-2027/"]] },
+  { id: "stj", orgao: "STJ", nome: "Superior Tribunal de Justiça", uf: "DF", status: "previsto",
+    cargos: "Cargos de TI não definidos", nivel: "A confirmar",
+    areas: ["infra", "seg", "dados", "dev"], materias: ["pt", "dir", "bd", "redes", "seg", "gov", "dev", "infra"],
+    aviso: "Só previsão orçamentária para 2027. Cargos e vagas ainda não definidos.",
+    fontes: [F.cnw] },
+  { id: "tjdft", orgao: "TJDFT", nome: "Tribunal de Justiça do Distrito Federal e dos Territórios", uf: "DF", status: "previsto",
+    cargos: "Cargos de TI não definidos", nivel: "A confirmar",
+    areas: ["infra", "seg", "dados", "dev"], materias: ["pt", "dir", "bd", "redes", "seg", "gov", "dev", "infra"],
+    aviso: "Só previsão orçamentária para 2027. Cargos e vagas ainda não definidos.",
+    fontes: [F.cnw] },
+  { id: "trf2", orgao: "TRF-2", nome: "Tribunal Regional Federal da 2ª Região", uf: "RJ", status: "previsto",
+    cargos: "Cargos de TI não definidos", nivel: "A confirmar",
+    areas: ["infra", "seg", "dados", "dev"], materias: ["pt", "dir", "bd", "redes", "seg", "gov", "dev", "infra"],
+    aviso: "Só previsão orçamentária para 2027. Cargos e vagas ainda não definidos.",
+    fontes: [F.cnw] },
+  { id: "trf4", orgao: "TRF-4", nome: "Tribunal Regional Federal da 4ª Região", uf: "RS", status: "previsto",
+    cargos: "Cargos de TI não definidos", nivel: "A confirmar",
+    areas: ["infra", "seg", "dados", "dev"], materias: ["pt", "dir", "bd", "redes", "seg", "gov", "dev", "infra"],
+    aviso: "Só previsão orçamentária para 2027. Cargos e vagas ainda não definidos.",
+    fontes: [F.cnw] },
+  { id: "serpro", orgao: "Serpro", nome: "Serviço Federal de Processamento de Dados", uf: "Nacional", status: "referencia",
+    cargos: "Analista, especialização Tecnologia", nivel: "Superior",
+    banca: "Cebraspe (edital de 2023)", remoto: true,
+    areas: ["infra", "seg", "dados", "dev"], materias: ["pt", "bd", "dev", "redes", "seg", "infra", "ia", "gov"],
+    aviso: "Sem concurso novo anunciado. Entra aqui porque o edital de 2023 previa trabalho remoto, com lotação em Brasília, Belo Horizonte, Curitiba, Florianópolis e Porto Alegre.",
+    fontes: [["Edital Serpro 2023", "https://cdn.cebraspe.org.br/concursos/serpro_23/arquivos/ED_1_SERPRO_2023_ABERTURA.PDF"]] },
+  { id: "dataprev", orgao: "Dataprev", nome: "Empresa de Tecnologia e Informações da Previdência", uf: "DF", status: "referencia",
+    cargos: "Analista de Negócio de TI", vagas: "Cadastro de reserva", nivel: "Superior",
+    banca: "FGV (edital 001/2026)",
+    areas: ["dados", "dev"], materias: ["pt", "rlm", "gov", "bd", "dev", "ia"],
+    aviso: "Edital de 2026 com vagas em Brasília. Não confirmei a fase atual nem a política de teletrabalho.",
+    fontes: [["Retificação do edital (FGV)", "https://conhecimento.fgv.br/sites/default/files/concursos/29.10-edital-2-retificacao-dataprev.pdf"]] }
+];
+
+
+// Matérias cobradas nos editais com inscrição aberta. "oficial" = lido no edital; "resumo" = resumo de portal de concursos.
+const EDITAIS = {
+  dpdf: {
+    origem: "resumo", fonte: "Resumo do Direção Concursos e do Você Concursado. Os subtópicos de cada bloco estão no Anexo I do edital, que não li.",
+    prova: "70 questões de múltipla escolha: 21 básicas (peso 1) e 49 específicas (peso 2). Discursiva no mesmo dia: dissertação sobre atualidade e 3 questões específicas.",
+    basicas: [["Língua Portuguesa", 5], ["Lei Orgânica do DF e LC 828/2010", 4], ["Regime jurídico dos servidores do DF", 3], ["Lei Maria da Penha", 3], ["Conhecimentos do DF e política para mulheres", 2], ["Noções de informática", 2], ["Noções de primeiros socorros", 2]],
+    cargos: [
+      { nome: "Informática: Banco de Dados", q: "49 questões", topicos: ["Fundamentos e linguagens de bancos de dados", "Administração e segurança de bancos de dados", "Disponibilidade, recuperação e desempenho", "Migração, automação e suporte", "Bancos de dados em nuvem e sistemas de suporte à decisão", "Bancos de dados NoSQL", "Arquitetura de software", "Gestão e governança de TI", "Fiscalização de contratos de TI"] },
+      { nome: "Informática: Desenvolvimento de Sistemas", q: "49 questões", topicos: ["Engenharia de software e de requisitos", "Desenvolvimento de sistemas", "Arquitetura de software", "Banco de dados e gestão de dados", "Qualidade e testes de software", "DevOps e entrega de software", "Segurança da informação e desenvolvimento seguro", "Documentação, manutenção e suporte de sistemas", "Gestão e governança de TI e fiscalização de contratos de TI"] },
+      { nome: "Informática: Redes", q: "49 questões", topicos: ["Redes de computadores", "Sistemas operacionais e serviços", "Hardware e infraestrutura", "Armazenamento e backup", "Virtualização e nuvem", "Segurança da informação", "Monitoramento e continuidade", "Bancos de dados", "Gestão e governança de TI e fiscalização de contratos de TI"] }
+    ] },
+  cofen: {
+    origem: "resumo", fonte: "Resumo do Direção Concursos, que diz listar os temas principais e não o programa completo. Confira o item de conteúdo do edital na Quadrix.",
+    prova: "120 itens de certo ou errado, e cada erro desconta 1 ponto: 40 básicos, 30 complementares e 50 específicos. Discursiva de 20 a 30 linhas sobre os conhecimentos específicos.",
+    basicas: [["Língua Portuguesa", null], ["Raciocínio lógico e matemática", null], ["Língua Inglesa (no lugar de informática, só para TI)", null], ["Legislação específica: CF, leis do Cofen, Lei 14.133, LGPD, Lei 9.784", null], ["Noções de direito constitucional", null], ["Noções de direito administrativo", null]],
+    cargos: [
+      { nome: "Analista de Sistemas", q: "50 itens", topicos: ["Fundamentos de computação", "Redes", "Segurança da informação", "Banco de dados", "Engenharia de software", "Governança de TI", "Linguagens de programação", "Gestão de projetos de sistemas", "Legislação e ética na administração pública"] },
+      { nome: "Analista de Suporte Técnico", q: "50 itens", topicos: ["Fundamentos de computação", "Redes", "Segurança da informação", "Banco de dados", "Atendimento e suporte ao usuário", "Sistemas operacionais", "Infraestrutura", "Legislação e ética na administração pública"] },
+      { nome: "Analista de TIC", q: "50 itens", topicos: ["Fundamentos de computação", "Redes", "Segurança da informação", "Governança e gestão de TIC", "Políticas e auditorias", "Fiscalização de contratos", "Infraestrutura de TIC", "Legislação e ética na administração pública"] }
+    ] },
+  ifg: {
+    origem: "resumo", fonte: "Estrutura da prova pelo Direção Concursos. O conteúdo específico de TI está no Anexo III do edital, que é um PDF escaneado e eu não consegui ler.",
+    prova: "50 questões de múltipla escolha. Específicos têm peso 3 e português peso 2. Mínimo de 60 pontos em 100.",
+    basicas: [["Língua Portuguesa", 10], ["Legislação: CF, Lei 8.112, LDB, Lei dos Institutos Federais, LAI, LGPD, Lei 14.133", 10], ["Raciocínio lógico e matemática", 5], ["Informática: Windows 10 e 11, Office 365, LibreOffice, internet, segurança", 5]],
+    cargos: [
+      { nome: "Analista de TI, Técnico de TI e Técnico de Laboratório de Informática", q: "20 questões específicas", topicos: [], falta: "Conteúdo específico não obtido. O único trecho que apareceu cita noções de governança de TI com ITIL (suporte e operação)." }
+    ] },
+  paranagua: {
+    origem: "oficial", fonte: "Lido no Anexo II do Edital 01.001/2026 da Fundação FAFIPA.",
+    prova: "48 questões de múltipla escolha, mínimo de 60 pontos. Discursiva com 2 questões técnicas de até 30 linhas, corrigida para os 20 primeiros.",
+    basicas: [["Língua Portuguesa (inclui literatura brasileira)", 5], ["Matemática e lógica (inclui geometria, estatística e matemática financeira)", 5], ["Informática: Windows, Linux Ubuntu, Word e Excel 2016, nuvem, e-mail, IA generativa", 5], ["Legislação: Constituição Federal e normas do município", 7]],
+    cargos: [
+      { nome: "Analista de Tecnologia da Informação", q: "26 questões, 2,5 pontos cada", topicos: [
+        "Regimento Interno da Câmara",
+        "Gerenciamento de projetos: planejamento, execução, monitoramento e controle",
+        "Segurança da informação: políticas, classificação, vulnerabilidades, malwares, antivírus e firewall, criptografia",
+        "Arquitetura de computadores: componentes e funcionamento",
+        "Engenharia de software: ciclo de vida, metodologias, métricas e estimativas, linguagens, padrões de projeto, CMS",
+        "Banco de dados: SGBD, modelagem conceitual, lógica e física, relacional e NoSQL, SQL, normalização, transações, índices, backup e recuperação",
+        "Arquitetura de sistemas: workflow e GED, cliente-servidor, SOA, arquitetura distribuída, BI",
+        "Redes: LAN, MAN, WAN e PAN, topologias, modelo OSI, HTTP, HTTPS, FTP, DNS, DHCP, switches e roteadores, meios de transmissão, cabeamento estruturado",
+        "Navegadores: Edge, Firefox e Chrome",
+        "LGPD: princípios, bases legais, direitos dos titulares, agentes de tratamento, tratamento pelo poder público, incidentes",
+        "Governança de TI: alinhamento estratégico, planejamento, riscos, indicadores, gestão de serviços, COBIT e ITIL",
+        "Contratação de soluções de TI pela Lei 14.133/2021: estudos técnicos preliminares, termo de referência, pesquisa de mercado, gestão e fiscalização de contratos, níveis de serviço"
+      ] }
+    ] }
+};
+
+// Onde é a lotação. Para tribunais e bancos listei a sede; pode haver vagas em outras cidades do estado.
+const REGIAO = { DF: "Centro-Oeste", GO: "Centro-Oeste", MT: "Centro-Oeste", MS: "Centro-Oeste", PR: "Sul", SC: "Sul", RS: "Sul",
+  MG: "Sudeste", ES: "Sudeste", SP: "Sudeste", RJ: "Sudeste",
+  BA: "Nordeste", SE: "Nordeste", AL: "Nordeste", PE: "Nordeste", PB: "Nordeste", RN: "Nordeste", CE: "Nordeste", PI: "Nordeste", MA: "Nordeste",
+  AM: "Norte", PA: "Norte", AP: "Norte", RR: "Norte", RO: "Norte", AC: "Norte", TO: "Norte" };
+const LOCAIS = {
+  dpdf: [["Brasília", "DF"]],
+  cofen: [["Brasília", "DF"]],
+  ifg: [["Goiânia", "GO"], ["Luziânia", "GO"], ["Águas Lindas de Goiás", "GO"]],
+  paranagua: [["Paranaguá", "PR"]],
+  trt4: [["Porto Alegre", "RS"]],
+  tcego: [["Goiânia", "GO"]],
+  banestes: [["Vitória", "ES"]],
+  campoa: [["Porto Alegre", "RS"]],
+  tjes: [["Vitória", "ES"]],
+  trt3: [["Belo Horizonte", "MG"]],
+  trt23: [["Cuiabá", "MT"]],
+  cldf: [["Brasília", "DF"]],
+  serpro: [["Brasília", "DF"], ["Belo Horizonte", "MG"], ["Curitiba", "PR"], ["Florianópolis", "SC"], ["Porto Alegre", "RS"]],
+  dataprev: [["Brasília", "DF"]],
+  ifsp: [["São Paulo", "SP"]],
+  spaguas: [["São Paulo", "SP"]],
+  cetesb: [["São Paulo", "SP"]],
+  ma: [["São Luís", "MA"]],
+  dpeam: [["Manaus", "AM"]],
+  dpepb: [["João Pessoa", "PB"]],
+  tjpb: [["João Pessoa", "PB"]],
+  inb: [["Rio de Janeiro", "RJ"]],
+  trt8: [["Belém", "PA"], ["Macapá", "AP"]],
+  tcerj: [["Rio de Janeiro", "RJ"]],
+  inea: [["Rio de Janeiro", "RJ"]],
+  tjam: [["Manaus", "AM"]],
+  stj: [["Brasília", "DF"]],
+  tjdft: [["Brasília", "DF"]],
+  trf2: [["Rio de Janeiro", "RJ"]],
+  trf4: [["Porto Alegre", "RS"]]
+};
+const SEDE = ["trt4", "banestes", "tjes", "trt3", "trt23", "ifsp", "spaguas", "cetesb", "ma", "dpeam", "dpepb", "tjpb", "inb", "trt8", "tcerj", "inea", "tjam", "trf2", "trf4"];
+const locais = c => LOCAIS[c.id] || [];
+const cidadesTxt = c => locais(c).map(l => l[0]).join(", ") + (SEDE.includes(c.id) ? " (sede)" : "");
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const DAY = 86400000;
+const parse = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
+const today = () => { const n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); };
+const daysTo = s => Math.round((parse(s) - today()) / DAY);
+const fmtDate = s => parse(s).toLocaleDateString("pt-BR");
+const fmtMoney = v => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+const plural = (n, a, b) => n + " " + (n === 1 ? a : b);
+
+// A situação "aberto" é derivada da data, para a página continuar certa nos dias seguintes.
+function sitOf(c) {
+  if (c.inscricaoDe && daysTo(c.inscricaoDe) > 0) return "previsto";
+  if (c.inscricao && daysTo(c.inscricao) >= 0) return "aberto";
+  return c.status;
+}
+function prazo(c) {
+  if (!c.inscricao) return null;
+  const d = daysTo(c.inscricao);
+  if (d < 0) return "encerrada";
+  if (d === 0) return "termina hoje";
+  return "faltam " + plural(d, "dia", "dias");
+}
+
+const PERTO = 7; // dias para um prazo contar como perto de encerrar
+const blank = () => ({ q: "", sit: "", area: "", uf: "", mat: "", conc: "", provas: false, reg: "", cid: "" });
+let state = blank();
+function nextProvaId() {
+  const p = CONCURSOS.filter(c => c.prova && daysTo(c.prova) >= 0).sort((a, b) => a.prova.localeCompare(b.prova));
+  return p[0] ? p[0].id : "";
+}
+
+function matches(c) {
+  if (state.provas && !(c.prova && daysTo(c.prova) >= 0)) return false;
+  if (state.sit && sitOf(c) !== state.sit) return false;
+  if (state.area && !c.areas.includes(state.area)) return false;
+  const ls = locais(c);
+  if (state.reg && !ls.some(l => REGIAO[l[1]] === state.reg)) return false;
+  if (state.uf && !ls.some(l => l[1] === state.uf)) return false;
+  if (state.cid && !ls.some(l => l[0] === state.cid)) return false;
+  if (state.mat && !c.materias.includes(state.mat)) return false;
+  if (state.conc && c.id !== state.conc) return false;
+  if (state.q) {
+    const hay = [c.orgao, c.nome, c.cargos, c.banca || "", c.uf, cidadesTxt(c)].join(" ").toLowerCase();
+    if (!hay.includes(state.q.toLowerCase())) return false;
+  }
+  return true;
+}
+function sortKey(c) {
+  if (state.provas) return c.prova || "9999";
+  const order = { aberto: 0, prova: 1, previsto: 2, referencia: 3 }[sitOf(c)];
+  const date = sitOf(c) === "aberto" ? c.inscricao : (c.prova || "9999");
+  return order + "|" + date;
+}
+function visibleConcursos() {
+  return CONCURSOS.filter(matches).sort((a, b) => sortKey(a).localeCompare(sortKey(b)));
+}
+function visibleMaterias() {
+  const conc = state.conc && CONCURSOS.find(c => c.id === state.conc);
+  return MATERIAS.filter(m => {
+    if (state.mat && m.id !== state.mat) return false;
+    if (state.area && !m.areas.includes(state.area)) return false;
+    if (conc && !conc.materias.includes(m.id)) return false;
+    return true;
+  });
+}
+
+function renderStats() {
+  const abertos = CONCURSOS.filter(c => sitOf(c) === "aberto").sort((a, b) => a.inscricao.localeCompare(b.inscricao));
+  const provas = CONCURSOS.filter(c => c.prova && daysTo(c.prova) >= 0).sort((a, b) => a.prova.localeCompare(b.prova));
+  const previstos = CONCURSOS.filter(c => sitOf(c) === "previsto").length;
+  const cells = [
+    ["blue", abertos.length, "com inscrição aberta"],
+    ["orange", provas[0] ? fmtDate(provas[0].prova) : "Nenhuma", provas[0] ? "próxima prova: " + provas[0].orgao + " (em " + plural(daysTo(provas[0].prova), "dia", "dias") + ")" : "prova marcada"],
+    ["violet", previstos, "previstos sem edital"]
+  ];
+  $("stats").innerHTML = cells.map(([k, b, t]) => `<div class="stat ${k}"><b>${esc(b)}</b><span>${esc(t)}</span></div>`).join("");
+  $("prazos").innerHTML = abertos.length ? abertos.map(c => {
+    const d = daysTo(c.inscricao);
+    return `<li class="${d <= PERTO ? "perto" : ""}"><span><b>${esc(c.orgao)}</b> ${esc(c.uf)}</span><span class="quando">${fmtDate(c.inscricao)} · ${esc(prazo(c))}${d <= PERTO ? " · perto de encerrar" : ""}</span></li>`;
+  }).join("") : `<li><span class="quando">Nenhuma inscrição aberta no momento.</span></li>`;
+  $("f-provas").setAttribute("aria-pressed", state.provas);
+}
+
+function renderChips(el, map, key, allLabel) {
+  const items = [["", allLabel]].concat(Object.entries(map));
+  $(el).innerHTML = items.map(([v, l]) =>
+    `<button type="button" class="chip" data-key="${key}" data-val="${v}" aria-pressed="${state[key] === v}">${esc(l)}</button>`).join("");
+}
+function renderSelect(el, options, key, allLabel) {
+  $(el).innerHTML = `<option value="">${esc(allLabel)}</option>` +
+    options.map(([v, l]) => `<option value="${esc(v)}"${state[key] === v ? " selected" : ""}>${esc(l)}</option>`).join("");
+}
+function renderFilters() {
+  renderChips("f-sit", SITS, "sit", "Todas");
+  renderChips("f-area", AREAS, "area", "Todas");
+  const todos = CONCURSOS.flatMap(locais);
+  const noReg = todos.filter(l => !state.reg || REGIAO[l[1]] === state.reg);
+  const noUf = noReg.filter(l => !state.uf || l[1] === state.uf);
+  const uniq = a => [...new Set(a)].sort((x, y) => x.localeCompare(y, "pt-BR"));
+  renderSelect("f-reg", uniq(todos.map(l => REGIAO[l[1]])).map(r => [r, r]), "reg", "Todas as regiões");
+  renderSelect("f-uf", uniq(noReg.map(l => l[1])).map(u => [u, u]), "uf", "Todos os estados");
+  renderSelect("f-cid", uniq(noUf.map(l => l[0])).map(x => [x, x]), "cid", "Todas as cidades");
+  renderSelect("f-mat", MATERIAS.map(m => [m.id, m.nome]), "mat", "Todas as matérias");
+  renderSelect("f-conc", CONCURSOS.map(c => [c.id, c.orgao]), "conc", "Todos os concursos");
+  $("f-q").value = state.q;
+}
+
+function rowHtml(c) {
+  const sit = sitOf(c);
+  const d = c.inscricao ? daysTo(c.inscricao) : null;
+  const urgente = sit === "aberto" && d <= PERTO;
+  const next = c.id === nextProvaId();
+  const cls = urgente ? "urgente" : sit;
+  const pill = urgente ? (d === 0 ? "Termina hoje" : "Faltam " + plural(d, "dia", "dias")) : (c.inscricaoDe && daysTo(c.inscricaoDe) > 0 ? "Abre em " + fmtDate(c.inscricaoDe) : SITS[sit]);
+  const kv = rows => `<dl class="kv">${rows.map(([k, v, t]) => `<div><dt>${k}</dt><dd>${esc(v)}${t ? ` <small>${esc(t)}</small>` : ""}</dd></div>`).join("")}</dl>`;
+  const main = [
+    ["Local", cidadesTxt(c) || "A confirmar", null],
+    ["Inscrição", c.inscricao ? fmtDate(c.inscricao) : (sit === "previsto" ? "Sem edital" : "Não encontrada"), sit === "aberto" ? prazo(c) : null],
+    ["Prova", c.prova ? fmtDate(c.prova) : "Sem data", c.prova && daysTo(c.prova) >= 0 ? "em " + plural(daysTo(c.prova), "dia", "dias") : null],
+    ["Salário", c.salario ? fmtMoney(c.salario) : "Não encontrado", null],
+    ["Banca", c.banca || "Não encontrada", null]
+  ];
+  const extra = [
+    ["Vagas", c.vagas || "Não informado", null],
+    ["Escolaridade", c.nivel || "A confirmar", null]
+  ];
+  if (c.taxa) extra.push(["Taxa", c.taxa, null]);
+  return `<article class="row s-${cls}${next ? " nextprova" : ""}">
+    <div class="rowtitle"><h3>${esc(c.orgao)}</h3><span class="uf">${esc(c.uf)}</span></div>
+    <span class="pills">${next ? `<span class="pill nextprova">Próxima prova</span>` : ""}<span class="pill ${cls}">${esc(pill)}</span></span>
+    ${kv(main)}
+    <details>
+      <summary>Mais detalhes</summary>
+      <p class="cargos"><strong>${esc(c.nome)}.</strong> ${esc(c.cargos)}</p>
+      ${kv(extra)}
+      ${c.salarioObs ? `<p class="cargos">Salário: ${esc(c.salarioObs)}.</p>` : ""}
+      <div class="tags">${c.areas.map(a => `<span class="tag">${esc(AREAS[a])}</span>`).join("")}${c.remoto ? `<span class="tag plain">Remoto previsto em edital</span>` : ""}</div>
+      ${c.aviso ? `<p class="note">${esc(c.aviso)}</p>` : ""}
+      <p class="cargos">Fontes: ${c.fontes.map(([l, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a>`).join(", ")}</p>
+    </details>
+    <button type="button" class="linkbtn" data-conc="${c.id}">${state.conc === c.id ? "Ver todos os concursos" : (EDITAIS[c.id] && sitOf(c) === "aberto" ? "Ver matérias do edital" : "Ver matérias")}</button>
+  </article>`;
+}
+
+function cardHtml(m) {
+  const onde = CONCURSOS.filter(c => c.materias.includes(m.id)).map(c => c.orgao);
+  return `<article class="card">
+    <div class="rowhead"><h3>${esc(m.nome)}</h3><span class="tag plain">${esc(m.tipo)}</span></div>
+    <ul>${m.topicos.map(t => `<li>${esc(t)}</li>`).join("")}</ul>
+    ${m.evid ? `<p class="evid">${esc(m.evid)}</p>` : ""}
+    <p class="cai">Provável em ${plural(onde.length, "concurso", "concursos")}: ${esc(onde.join(", "))}</p>
+    <div><button type="button" class="linkbtn" data-mat="${m.id}">${state.mat === m.id ? "Ver todas as matérias" : "Filtrar concursos por esta matéria"}</button></div>
+  </article>`;
+}
+
+function editalHtml(c) {
+  const e = EDITAIS[c.id];
+  if (!e) return "";
+  return `<article class="edital">
+    <div class="rowhead"><h3>Matérias cobradas no edital: ${esc(c.orgao)}</h3><span class="pill ${e.origem === "oficial" ? "aberto" : "prova"}">${e.origem === "oficial" ? "Lido no edital" : "Resumo de portal"}</span></div>
+    <p class="cargos">${esc(e.prova)}</p>
+    <div class="ecols">
+      <div>
+        <h4>Conhecimentos básicos, iguais para todos os cargos</h4>
+        <ul>${e.basicas.map(([n, q]) => `<li>${esc(n)}${q ? ` <small>${q} questões</small>` : ""}</li>`).join("")}</ul>
+      </div>
+      ${e.cargos.map(g => `<div>
+        <h4>${esc(g.nome)} <small>${esc(g.q)}</small></h4>
+        ${g.topicos.length ? `<ul>${g.topicos.map(t => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
+        ${g.falta ? `<p class="note">${esc(g.falta)}</p>` : ""}
+      </div>`).join("")}
+    </div>
+    <p class="cai">${esc(e.fonte)}</p>
+  </article>`;
+}
+
+function render() {
+  renderStats();
+  renderFilters();
+  const cs = visibleConcursos();
+  $("c-count").textContent = cs.length + " de " + CONCURSOS.length;
+  $("c-list").innerHTML = cs.length ? cs.map(rowHtml).join("") : `<p class="empty">Nenhum concurso com esses filtros. Limpe um filtro para ver mais.</p>`;
+  const sel = state.conc && CONCURSOS.find(c => c.id === state.conc);
+  $("m-edital").innerHTML = sel ? editalHtml(sel) : "";
+  const ms = visibleMaterias();
+  $("m-count").textContent = ms.length + " de " + MATERIAS.length;
+  $("m-list").innerHTML = ms.length ? ms.map(cardHtml).join("") : `<p class="empty">Nenhuma matéria com esses filtros.</p>`;
+}
+
+let matFechado = false;
+function toggleMaterias(fechar) {
+  matFechado = fechar;
+  $("m-body").hidden = fechar;
+  $("m-toggle").textContent = fechar ? "Mostrar matérias" : "Recolher";
+  $("m-toggle").setAttribute("aria-expanded", String(!fechar));
+}
+function set(key, val) { state[key] = val; if (key === "conc" && val) toggleMaterias(false); render(); }
+
+function start(saved) {
+  if (saved && typeof saved === "object") {
+    for (const k of Object.keys(state)) if (typeof saved[k] === typeof state[k]) state[k] = saved[k];
+  }
+  render();
+  document.addEventListener("click", e => {
+    if (e.target.closest("#m-toggle")) return toggleMaterias(!matFechado);
+    if (e.target.closest("#f-provas")) return set("provas", !state.provas);
+    const chip = e.target.closest(".chip");
+    if (chip) return set(chip.dataset.key, chip.dataset.val);
+    const bc = e.target.closest("[data-conc]");
+    if (bc) {
+      const abrir = state.conc !== bc.dataset.conc;
+      set("conc", abrir ? bc.dataset.conc : "");
+      if (abrir) $("materias").scrollIntoView({ block: "start" });
+      return;
+    }
+    const bm = e.target.closest("[data-mat]");
+    if (bm) return set("mat", state.mat === bm.dataset.mat ? "" : bm.dataset.mat);
+  });
+  $("f-reg").addEventListener("change", e => { state.uf = ""; state.cid = ""; set("reg", e.target.value); });
+  $("f-uf").addEventListener("change", e => { state.cid = ""; set("uf", e.target.value); });
+  $("f-cid").addEventListener("change", e => set("cid", e.target.value));
+  $("f-mat").addEventListener("change", e => set("mat", e.target.value));
+  $("f-conc").addEventListener("change", e => set("conc", e.target.value));
+  $("f-q").addEventListener("input", e => {
+    state.q = e.target.value;
+    const cs = visibleConcursos();
+    $("c-count").textContent = cs.length + " de " + CONCURSOS.length;
+    $("c-list").innerHTML = cs.length ? cs.map(rowHtml).join("") : `<p class="empty">Nenhum concurso com esses filtros. Limpe um filtro para ver mais.</p>`;
+  });
+  $("f-reset").addEventListener("click", () => { state = blank(); render(); });
+  window.claude?.hot?.snapshot(() => state);
+}
+
+addEventListener("claude:export", e => e.detail.setRows("#c-list", visibleConcursos().map(c => ({
+  "Concurso": c.orgao + " (" + c.uf + ")",
+  "Local": cidadesTxt(c),
+  "Situação": SITS[sitOf(c)],
+  "Cargos": c.cargos,
+  "Salário inicial": c.salario ? fmtMoney(c.salario) : "Não encontrado",
+  "Inscrição até": c.inscricao ? fmtDate(c.inscricao) : "",
+  "Prova": c.prova ? fmtDate(c.prova) : "",
+  "Banca": c.banca || "",
+  "Vagas": c.vagas || "",
+  "Áreas": c.areas.map(a => AREAS[a]).join(", "),
+  "Matérias prováveis": c.materias.map(id => MATERIAS.find(m => m.id === id).nome).join(", "),
+  "Observação": c.aviso || "",
+  "Fontes": c.fontes.map(f => f[1]).join(" ")
+}))));
+
+if (window.claude?.hot?.ready) window.claude.hot.ready(start); else start(window.claude?.hot?.data ?? {});
+</script>
+</body>
+</html>
