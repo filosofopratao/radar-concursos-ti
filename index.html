@@ -123,7 +123,9 @@ a { color: var(--accent); }
 .chip.provas { border-color: var(--orange); color: var(--orange); font-weight: 600; }
 .chip.provas[aria-pressed="true"] { background: var(--orange); border-color: var(--orange); color: var(--on-strong); }
 
-.filters { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); padding: 12px 0; display: flex; flex-direction: column; gap: 10px; }
+.filters { background: var(--bg); border-bottom: 1px solid var(--line); padding: 12px 0; display: flex; flex-direction: column; gap: 10px; }
+/* Os filtros só ficam presos no topo em tela larga e alta; no celular ocupariam a tela toda. */
+@media (min-width: 900px) and (min-height: 700px) { .filters { position: sticky; top: 0; z-index: 5; } }
 .frow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .flabel { font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); min-width: 68px; }
 .chip { font: 500 13px var(--font-body); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; cursor: pointer; }
